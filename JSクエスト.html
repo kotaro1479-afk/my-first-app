@@ -32,6 +32,11 @@ pre{background:var(--code);color:var(--codetx);padding:14px;border-radius:12px;o
 .note{margin-top:12px;padding:12px;border-radius:12px;background:var(--hint);font-size:15px}
 .exp{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px}
 .big{font-size:44px;text-align:center;margin:6px 0}
+.answer-row{display:flex;gap:8px;margin-top:12px}
+.answer-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:12px 14px;font:16px ui-monospace,Menlo,Consolas,monospace}
+.answer-row input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+.answer-row input.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 12%,var(--card))}
+.answer-row button{width:auto;min-width:88px;margin:0;text-align:center}
 </style>
 </head>
 <body>
@@ -80,7 +85,7 @@ const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
 
 function home(){
   const total=prog.reduce((a,b)=>a+(b||0),0);
-  app.innerHTML=`<h1>🎮 JSクエスト</h1><p class="sub">JavaScript をゼロから学べるゲーム。解説を読んで、クイズに挑戦しよう。まちがえてもやり直せます!</p><p class="sub">⭐ ${total} / ${S.length*3}</p><div id="list"></div>`;
+  app.innerHTML=`<h1>🎮 JSクエスト</h1><p class="sub">JavaScript をゼロから学べる穴埋めゲーム。コードの空欄に答えを入力して、ステージをクリアしよう。まちがえてもやり直せます!</p><p class="sub">⭐ ${total} / ${S.length*3}</p><div id="list"></div>`;
   const l=document.getElementById("list");
   S.forEach((s,k)=>{
     const open=k===0||prog[k-1]>0;
@@ -97,19 +102,38 @@ function lesson(k){
 }
 function question(){
   const s=S[st],q=s.q[qi];missed=false;
-  const opts=shuffle(q[2].map((t,k)=>({t,ok:k===0})));
   app.innerHTML=`<div class="bar"><span>${s.i} ${s.n}</span><span>${qi+1} / ${s.q.length}</span></div><div class="prog"><i style="width:${qi/s.q.length*100}%"></i></div>
-  <div class="card"><h2>${esc(q[0])}</h2><pre>${esc(q[1])}</pre><div id="o"></div><div id="fb"></div><button class="link" id="hint" style="margin-top:12px">💡 ヒントを見る</button></div>`;
-  const o=document.getElementById("o");
-  opts.forEach(x=>{const b=document.createElement("button");b.className="opt";b.textContent=x.t;b.onclick=()=>pick(b,x.ok);o.appendChild(b)});
+  <div class="card"><h2>${esc(q[0])}</h2><pre>${esc(q[1])}</pre><form id="answerForm"><label for="answer">空欄に入るコード・答え</label><div class="answer-row"><input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="答えを入力"><button class="pri" type="submit">回答する</button></div></form><div id="fb"></div><button class="link" id="hint" style="margin-top:12px">💡 ヒントを見る</button></div>`;
+  const form=document.getElementById("answerForm");
+  const input=document.getElementById("answer");
+  form.onsubmit=e=>{e.preventDefault();pick(input)};
+  input.focus();
   document.getElementById("hint").onclick=e=>{document.getElementById("fb").innerHTML=`<div class="note">💡 ${esc(q[3])}</div>`;e.target.remove()};
 }
-function pick(b,ok){
+function normalizeAnswer(s){
+  return s.trim()
+    .replace(/^[\"「']|[\"」']$/g,"")
+    .replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0))
+    .replace(/;$/,"")
+    .trim()
+    .toLowerCase();
+}
+function pick(input){
   const q=S[st].q[qi];
-  if(!ok){missed=true;b.classList.add("ng");b.disabled=true;
-    document.getElementById("fb").innerHTML=`<div class="note">❌ おしい!もう一度考えてみよう。<br>💡 ${esc(q[3])}</div>`;return}
+  const correct=normalizeAnswer(q[2][0]);
+  const answer=normalizeAnswer(input.value);
+  if(!answer){input.focus();return}
+  if(answer!==correct){
+    missed=true;input.classList.add("ng");
+    document.getElementById("fb").innerHTML=`<div class="note">❌ おしい!もう一度考えてみよう。<br>💡 ${esc(q[3])}</div>`;
+    input.select();
+    input.focus();
+    return
+  }
   if(!missed)first++;
-  document.querySelectorAll(".opt").forEach(e=>e.disabled=true);b.classList.add("ok");
+  input.disabled=true;
+  document.querySelector("#answerForm button").disabled=true;
+  input.style.borderColor="var(--ok)";
   const last=qi===S[st].q.length-1;
   document.getElementById("fb").innerHTML=`<div class="exp"><b>⭕ 正解!</b><br>${esc(q[4])}</div><button class="pri" id="nx">${last?"結果を見る":"次の問題へ"}</button>`;
   const h=document.getElementById("hint");if(h)h.remove();
