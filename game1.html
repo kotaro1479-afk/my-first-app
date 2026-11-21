@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111522">
+    <title>よるの迷路 - 怪物から逃げろ！</title>
+    <link rel="stylesheet" href="game1.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">MIDNIGHT MAZE</p>
+          <h1>よるの迷路</h1>
+        </div>
+        <p class="tagline">怪物につかまる前に、出口を見つけよう。</p>
+      </header>
+
+      <section class="game-panel" aria-label="ゲーム画面">
+        <div class="hud">
+          <p>鍵 <span id="key-count">0 / 3</span></p>
+          <p>時間 <span id="timer">00:00</span></p>
+          <p id="status" aria-live="polite">準備中</p>
+        </div>
+        <div class="board-wrap">
+          <canvas id="game" width="760" height="520" aria-label="迷路。矢印キーまたは WASD で移動します。"></canvas>
+          <div class="screen" id="screen">
+            <div class="screen-card">
+              <p class="screen-icon" id="screen-icon">👁</p>
+              <h2 id="screen-title">怪物が目を覚ました</h2>
+              <p id="screen-message">迷路に散らばった鍵を3つ集めて、出口を目指そう。</p>
+              <button id="start-button" type="button">ゲームスタート</button>
+            </div>
+          </div>
+        </div>
+        <div class="game-footer">
+          <p class="instructions">移動：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> または <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></p>
+          <button class="restart-button" id="restart-button" type="button">最初から</button>
+        </div>
+      </section>
+
+      <nav class="touch-controls" aria-label="タッチ操作">
+        <button type="button" data-direction="up" aria-label="上へ">▲</button>
+        <div>
+          <button type="button" data-direction="left" aria-label="左へ">◀</button>
+          <button type="button" data-direction="down" aria-label="下へ">▼</button>
+          <button type="button" data-direction="right" aria-label="右へ">▶</button>
+        </div>
+      </nav>
+      <p class="note">光る鍵を集めると出口が開きます。暗闇の中では、怪物の気配に気をつけて。</p>
+    </main>
+    <script src="game1.js"></script>
+  </body>
+</html>
